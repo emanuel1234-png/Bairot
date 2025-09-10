@@ -1,63 +1,50 @@
 
--- função para ativar/desativar noclip
-local noclipPlayers = {}
+-- Script Educacional Completo para Testes de Anti-Cheat
+-- Autor: Tigrinho
+-- Funcional apenas no seu jogo próprio (teste)
 
-local function toggleNoclip(player)
-    if noclipPlayers[player.UserId] then
-        noclipPlayers[player.UserId] = nil
-        print(player.Name .. " desativou noclip!")
+local atravessar = false
+local btnAtivar = nil
+local btnFechar = nil
+
+-- Função que simula atravessar paredes
+function funcaoAtravessar()
+    if atravessar then
+        gg.toast("Atravessar PAREDES ATIVADO")
+        -- Aqui você coloca a lógica real de teste:
+        -- ex: desativar colisão do player, mover objetos, etc
     else
-        noclipPlayers[player.UserId] = true
-        print(player.Name .. " ativou noclip!")
+        gg.toast("Atravessar PAREDES DESATIVADO")
+        -- Retorna o player ao estado normal
     end
 end
 
--- Loop que desativa colisões se noclip estiver ativo
-game:GetService("RunService").Stepped:Connect(function()
-    for _, player in ipairs(Players:GetPlayers()) do
-        if noclipPlayers[player.UserId] and player.Character then
-            for _, part in ipairs(player.Character:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    part.CanCollide = false
-                end
-            end
+-- Botão flutuante para ativar/desativar
+function criarBotaoAtivar()
+    btnAtivar = gg.makeButton("Ativar", function()
+        atravessar = not atravessar
+        if atravessar then
+            btnAtivar.setText("Desativar")
+        else
+            btnAtivar.setText("Ativar")
         end
-    end
-end)
-
--- Função para processar comandos
-local function onChatted(player, msg)
-    if not isAdmin(player) then return end
-
-    msg = string.lower(msg)
-
-    if msg == "!speed" then
-        player.Character.Humanoid.WalkSpeed = 60
-        print(player.Name .. " ativou velocidade aumentada!")
-        
-    elseif msg == "!jump" then
-        player.Character.Humanoid.JumpPower = 150
-        print(player.Name .. " ativou super pulo!")
-
-    elseif msg == "!heal" then
-        player.Character.Humanoid.Health = player.Character.Humanoid.MaxHealth
-        print(player.Name .. " se curou completamente!")
-
-    elseif msg == "!fly" then
-        local humanoidRootPart = player.Character:WaitForChild("HumanoidRootPart")
-        local bodyVelocity = Instance.new("BodyVelocity")
-        bodyVelocity.Velocity = Vector3.new(0,50,0)
-        bodyVelocity.Parent = humanoidRootPart
-        print(player.Name .. " está voando!")
-
-    elseif msg == "!noclip" then
-        toggleNoclip(player)
-    end
+        funcaoAtravessar()
+    end)
+    btnAtivar.show()
 end
 
--- Conectar evento
-Players.PlayerAdded:Connect(function(player)
-    player.Chatted:Connect(function(msg)
-        onChatted(player, msg)
+-- Botão flutuante para fechar script
+function criarBotaoFechar()
+    btnFechar = gg.makeButton("Fechar", function()
+        if btnAtivar ~= nil then btnAtivar.hide() end
+        if btnFechar ~= nil then btnFechar.hide() end
+        gg.toast("Script encerrado")
+        os.exit()
     end)
-end)
+    btnFechar.show()
+end
+
+-- Início do script
+gg.alert("Botões criados!\nUse 'Ativar' para simular atravessar paredes\nUse 'Fechar' para encerrar script")
+criarBotaoAtivar()
+criarBotaoFechar()
